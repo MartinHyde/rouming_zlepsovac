@@ -20,7 +20,9 @@ The extension is two files:
 - **manifest.json** — declares permissions and injects `resize.js` as a content script on `*://*.rouming.cz/*` and `*://*.roumenovomaso.cz/*`
 - **resize.js** — the entire extension logic; runs in the page context and:
   - Finds `<img>` elements whose `src` contains `.cz/upload`
-  - Wraps each image in a container with a toggle (+/-) button that switches between responsive (`max-height: 100%`) and full-size display
-  - Injects an inline `<script>` tag to register a `keyup` listener for K (previous) and L (next) keyboard navigation
+  - Wraps each image in a container with a toggle (+/-) button that switches between constrained (`width: auto; max-height: 100%`) and full-size display
+  - Injects an inline `<script>` tag that registers a `keyup` listener: K clicks `#leftImage`, L clicks `#rightImage` — both are existing navigation anchors already in the site's HTML
 
-Because content scripts cannot directly access `window`-scoped variables on the page, keyboard navigation is implemented by injecting an inline `<script>` element into the DOM rather than running in the content script context itself.
+Keyboard navigation is done via an injected `<script>` element (rather than directly in the content script) to run in the page's JavaScript context, which is required for `.click()` on page-owned elements to trigger the site's own navigation handlers.
+
+Note: `resize.js` contains several leftover `console.log` debug statements (lines 95–100) and a block of commented-out code (lines 101–107) that have not been cleaned up.
